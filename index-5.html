@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060918">
+<title>Y Contract | سامانه مدیریت قرارداد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060918;--bg2:#0b1130;--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.09);
+  --line:rgba(255,255,255,.1);--txt:#eaeeff;--mut:#97a3cc;
+  --pri:#7c5cff;--pri2:#3b82f6;--ok:#34d399;--warn:#fbbf24;--bad:#fb7185;
+  --grad:linear-gradient(135deg,#7c5cff 0%,#3b82f6 100%);
+  --font:'Vazirmatn','Vazir','IRANSans',Tahoma,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--txt);min-height:100vh;line-height:1.75;overflow-x:hidden;font-size:15px}
+body::before{content:"";position:fixed;inset:0;z-index:-1;
+  background:radial-gradient(900px 520px at 88% -8%,rgba(124,92,255,.30),transparent 60%),
+             radial-gradient(800px 520px at 0% 100%,rgba(59,130,246,.22),transparent 60%),
+             linear-gradient(160deg,#060918,#0a1030 60%,#070b1f)}
+body.noscroll{overflow:hidden}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+h1,h2,h3,h4{margin:0}
+svg.ic{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- layout ---------- */
+.app{display:flex;min-height:100vh}
+.side{width:270px;flex:none;position:sticky;top:0;height:100vh;padding:22px 16px;display:flex;flex-direction:column;gap:8px;
+  background:rgba(8,12,36,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-left:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;padding:6px 8px 20px}
+.logo{width:46px;height:46px;border-radius:14px;background:var(--grad);display:grid;place-items:center;font-weight:800;font-size:24px;color:#fff;
+  box-shadow:0 8px 28px rgba(124,92,255,.55);font-family:Georgia,'Times New Roman',serif;font-style:italic}
+.bt{font-weight:800;font-size:19px;letter-spacing:.3px;direction:ltr;text-align:right}
+.bs{font-size:12px;color:var(--mut)}
+.nav{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;border-radius:14px;background:transparent;color:var(--mut);cursor:pointer;text-align:right;transition:.2s;font-weight:500}
+.nav:hover{background:var(--card);color:#fff}
+.nav.on{background:linear-gradient(135deg,rgba(124,92,255,.28),rgba(59,130,246,.2));color:#fff;box-shadow:inset 0 0 0 1px rgba(124,92,255,.45)}
+.grow{flex:1}
+.side-box{padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:6px}
+.side-box small{display:block;color:var(--mut);font-size:12px}
+.main{flex:1;min-width:0;padding:28px clamp(14px,3vw,38px) 48px}
+.page{display:none}
+.page.on{display:block;animation:pageIn .45s ease both}
+@keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.ph h1{font-size:clamp(22px,3vw,30px);font-weight:800}
+.ph p{margin:2px 0 0;color:var(--mut);font-size:14px}
+
+/* ---------- controls ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--card);color:var(--txt);
+  padding:11px 18px;border-radius:13px;cursor:pointer;font-weight:500;transition:.2s;white-space:nowrap}
+.btn:hover{background:var(--card2);transform:translateY(-1px)}
+.btn:active{transform:none}
+.btn.primary{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 8px 24px rgba(99,102,241,.38)}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.danger{background:rgba(251,113,133,.14);border-color:rgba(251,113,133,.5);color:#ffb3bf}
+.btn.danger:hover{background:rgba(251,113,133,.26)}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:10px}
+.btn.big{padding:15px 28px;font-size:17px;font-weight:700;border-radius:16px;position:relative;overflow:hidden}
+.btn.big::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.28) 50%,transparent 70%);transform:translateX(-120%);animation:shine 3.6s ease-in-out infinite}
+@keyframes shine{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.fld{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fld>label,.lbl{font-size:13px;color:var(--mut);font-weight:500}
+.fld>label b{color:var(--bad)}
+.inp,.fld input[type=text],.fld input[type=tel],.fld textarea,.fld select,.search,.sel{width:100%;background:rgba(5,8,26,.6);border:1px solid var(--line);border-radius:13px;padding:12px 14px;outline:none;transition:.2s;color:var(--txt)}
+.fld textarea{resize:vertical;min-height:110px;line-height:1.9}
+.inp:focus,.fld input:focus,.fld textarea:focus,.fld select:focus,.search:focus,.sel:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(124,92,255,.25)}
+.fld input[readonly]{color:var(--mut);cursor:default}
+select option{background:#0d1433;color:#fff}
+.inp-btn{text-align:right;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.inp-btn span.ph0{color:#6c78a6}
+.ltr{direction:ltr;text-align:left}
+.hint{font-size:12.5px;color:var(--mut)}
+
+/* ---------- dashboard ---------- */
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:18px}
+.stat{position:relative;padding:18px;border-radius:20px;background:var(--card);border:1px solid var(--line);overflow:hidden;transition:.25s}
+.stat:hover{transform:translateY(-3px);border-color:rgba(124,92,255,.55)}
+.stat::before{content:"";position:absolute;width:120px;height:120px;border-radius:50%;left:-40px;top:-50px;background:var(--c,#7c5cff);opacity:.18;filter:blur(8px)}
+.stat .lb{color:var(--mut);font-size:13px}
+.stat .nm{font-size:30px;font-weight:800;margin-top:4px;line-height:1.3}
+.stat .nm small{font-size:13px;font-weight:500;color:var(--mut);margin-right:4px}
+.stat.sum{grid-column:span 1}
+.two{display:grid;grid-template-columns:3fr 2fr;gap:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}
+.panel h3{font-size:16px;margin-bottom:12px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border-radius:14px;cursor:pointer;transition:.2s;border:1px solid transparent}
+.item:hover{background:var(--card2);border-color:var(--line)}
+.item .nm1{font-weight:700}
+.item .sub{font-size:12.5px;color:var(--mut)}
+.item .end{text-align:left;flex:none}
+.empty{padding:28px 10px;text-align:center;color:var(--mut)}
+.badge{display:inline-block;padding:3px 11px;border-radius:99px;font-size:12px;font-weight:700}
+.b-ok{background:rgba(52,211,153,.15);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)}
+.b-wait{background:rgba(251,191,36,.14);color:#fcd34d;border:1px solid rgba(251,191,36,.4)}
+.b-done{background:rgba(59,130,246,.18);color:#93c5fd;border:1px solid rgba(59,130,246,.5)}
+.b-late{background:rgba(251,113,133,.15);color:#fda4af;border:1px solid rgba(251,113,133,.45)}
+
+/* ---------- form page ---------- */
+.newwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.span2{grid-column:1/-1}
+.amount-view{margin-top:6px;padding:12px 14px;border-radius:13px;background:rgba(124,92,255,.1);border:1px dashed rgba(124,92,255,.5);min-height:70px}
+.amount-view .a1{font-weight:800;font-size:18px}
+.amount-view .a2{color:#c4b5fd;font-size:14px}
+.sigs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sigslot{border:1px solid var(--line);border-radius:16px;padding:14px;background:rgba(5,8,26,.4);display:flex;flex-direction:column;gap:10px}
+.sigprev{height:96px;border-radius:12px;background:#fff;display:grid;place-items:center;overflow:hidden;color:#9aa3c7;font-size:13px}
+.sigprev img{max-width:100%;max-height:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.end{justify-content:flex-end}
+.actions{position:sticky;bottom:78px;z-index:5;display:flex;flex-wrap:wrap;gap:10px;padding:14px;border-radius:18px;background:rgba(10,14,40,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line)}
+.livePrev{display:none}
+
+/* ---------- list ---------- */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.toolbar .search{flex:1;min-width:220px}
+.toolbar .sel{width:auto;min-width:160px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.ccard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px;transition:.25s;animation:pageIn .4s ease both}
+.ccard:hover{border-color:rgba(124,92,255,.55);transform:translateY(-2px)}
+.cc-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.cc-num{font-size:12.5px;color:#a5b4fc;font-weight:700;direction:ltr;text-align:right;letter-spacing:.3px}
+.cc-name{font-weight:800;font-size:17px}
+.cc-info{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cc-info div{background:rgba(5,8,26,.45);border-radius:11px;padding:8px 11px}
+.cc-info div:first-child{grid-column:1/-1}
+.cc-info span{display:block;font-size:11.5px;color:var(--mut)}
+.cc-info b{font-size:14px}
+.cc-subj{color:var(--mut);font-size:13.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:46px}
+.cc-ctl{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cc-ctl select{width:auto;padding:7px 10px;font-size:13px;border-radius:10px}
+.chk{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;user-select:none}
+.chk input{appearance:none;-webkit-appearance:none;width:22px;height:22px;border-radius:7px;border:2px solid #5b6aa8;background:transparent;cursor:pointer;display:grid;place-items:center;transition:.2s}
+.chk input:checked{background:var(--grad);border-color:transparent}
+.chk input:checked::after{content:"✓";color:#fff;font-size:14px;font-weight:800;line-height:1}
+.cc-act{display:flex;gap:6px;flex-wrap:wrap}
+.cc-act .btn{flex:1;padding:8px 6px;font-size:13px;min-width:62px}
+
+/* ---------- modal / toast ---------- */
+.ov{position:fixed;inset:0;z-index:100;background:rgba(3,5,18,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:14px;animation:fade .2s ease both}
+.ov.out{opacity:0;transition:.18s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.mdl{width:min(520px,100%);max-height:92vh;overflow:auto;background:linear-gradient(160deg,#10173f,#0a0f2c);border:1px solid rgba(124,92,255,.4);border-radius:22px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:pop .28s cubic-bezier(.2,.9,.3,1.2) both}
+.mdl.wide{width:min(900px,100%)}
+.mdl.sig{width:min(640px,100%)}
+@keyframes pop{from{opacity:0;transform:scale(.94) translateY(12px)}to{opacity:1;transform:none}}
+.mdl h3{font-size:19px;margin-bottom:8px}
+.mdl p{color:var(--mut);margin:0 0 18px;white-space:pre-line}
+.sigbox{position:relative;background:#fff;border-radius:16px;height:min(52vh,340px);margin:12px 0 14px;overflow:hidden;box-shadow:inset 0 0 0 2px rgba(124,92,255,.5)}
+.sigbox canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.sigbox::after{content:"";position:absolute;left:6%;right:6%;bottom:26%;border-bottom:1.5px dashed #c5cbe6;pointer-events:none}
+.sighint{position:absolute;inset:0;display:grid;place-items:center;color:#aab2d6;font-size:15px;pointer-events:none;transition:.2s}
+.cal-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.cal-h b{font-size:17px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.cal .wd{color:var(--mut);font-size:12.5px;padding:4px 0}
+.cal button{border:0;border-radius:11px;padding:9px 0;background:rgba(255,255,255,.05);cursor:pointer;transition:.15s}
+.cal button:hover:not([disabled]){background:rgba(124,92,255,.5)}
+.cal button[disabled]{opacity:.22;cursor:not-allowed;background:transparent}
+.cal button.sel1{background:var(--grad);font-weight:800}
+.cal button.tdy{box-shadow:inset 0 0 0 1.5px var(--warn)}
+.toast{position:fixed;left:50%;bottom:94px;transform:translateX(-50%);z-index:200;max-width:min(92vw,520px);padding:13px 20px;border-radius:14px;background:#141b4a;border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.5);animation:toastIn .3s ease both;font-weight:500}
+.toast.ok{border-color:rgba(52,211,153,.6)}
+.toast.err{border-color:rgba(251,113,133,.7);background:#2a1230}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
+.dsig{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.dsig>div{background:rgba(5,8,26,.45);border-radius:14px;padding:10px;text-align:center;font-size:13px;color:var(--mut)}
+.dsig .sigprev{margin-top:6px}
+.drow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.drow div{background:rgba(5,8,26,.45);border-radius:12px;padding:8px 12px}
+.drow span{display:block;font-size:12px;color:var(--mut)}
+.mtool{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+
+/* ---------- bottom nav ---------- */
+.bnav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:50;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(8,12,36,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);justify-content:space-around}
+.bnav .nav{flex-direction:column;gap:2px;font-size:11.5px;padding:7px 4px;width:auto;flex:1;border-radius:12px}
+
+/* ---------- contract sheet (paper) ---------- */
+.fit{position:relative;width:100%}
+.fit .sheet{position:absolute;left:50%;margin-left:-397px;top:0;transform-origin:50% 0}
+.sheet{width:794px;min-height:1123px;background:#fff;color:#14183a;direction:rtl;text-align:right;font-family:var(--font);font-size:13px;line-height:1.95;
+  box-shadow:0 24px 70px rgba(0,0,0,.5);-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:hidden}
+.sh-head{background:linear-gradient(120deg,#070d38 0%,#2a1b7a 58%,#3b6fe0 100%);color:#fff;padding:26px 38px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.sh-brand{display:flex;align-items:center;gap:14px}
+.sh-logo{width:54px;height:54px;border-radius:15px;background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.5);display:grid;place-items:center;font-size:30px;font-weight:800;font-family:Georgia,serif;font-style:italic}
+.sh-bn{font-size:21px;font-weight:800;direction:ltr;text-align:right;line-height:1.3}
+.sh-bs{font-size:12px;opacity:.85}
+.sh-meta{font-size:12.5px;line-height:2;text-align:left;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);padding:6px 16px;border-radius:12px}
+.sh-meta b{font-weight:700}
+.sh-body{padding:18px 40px 8px;min-height:900px}
+.sh-title{text-align:center;font-size:26px;font-weight:800;margin:6px 0 4px;color:#0a1240}
+.sh-orn{height:3px;width:130px;margin:0 auto 14px;background:linear-gradient(90deg,#7c5cff,#3b82f6);border-radius:3px}
+.sh-sec{margin-top:14px;break-inside:avoid}
+.sh-sec h3{font-size:14px;color:#2a1b7a;border-right:4px solid #7c5cff;padding-right:9px;margin-bottom:7px}
+.parties{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.party{border:1px solid #d9def5;border-radius:11px;padding:9px 14px;background:#f7f8ff}
+.party h4{font-size:13px;color:#3b3fb5;margin-bottom:3px}
+.kv{display:flex;gap:6px;font-size:12.5px;line-height:1.9}
+.kv span{color:#6b7299;min-width:70px;flex:none}
+.kv b{font-weight:600;word-break:break-word}
+.sh-amount{border:1px solid #d9def5;border-radius:11px;padding:9px 14px;background:linear-gradient(120deg,#f4f1ff,#eef4ff)}
+.sh-amount .n{font-size:18px;font-weight:800;color:#2a1b7a}
+.sh-text{white-space:pre-wrap;word-break:break-word;font-size:13px}
+.sh-sigs{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px;break-inside:avoid}
+.sh-sig{border:1.5px dashed #aab3e4;border-radius:13px;height:128px;position:relative;text-align:center;padding-top:5px;font-weight:700;font-size:13px;color:#2a1b7a}
+.sh-sig img{position:absolute;left:50%;top:30px;transform:translateX(-50%);max-width:82%;max-height:84px}
+.sh-sig small{position:absolute;bottom:6px;left:0;right:0;font-weight:400;color:#6b7299;font-size:11.5px}
+.sh-foot{margin:6px 40px 0;padding:8px 0 16px;border-top:2px solid #e3e6f8;display:flex;justify-content:space-between;font-size:11.5px;color:#6b7299}
+.muted0{color:#9aa1c7}
+
+#printRoot{display:none}
+
+/* ---------- responsive ---------- */
+@media(min-width:1280px){
+  .newwrap{grid-template-columns:minmax(0,1fr) 470px}
+  .livePrev{display:block;position:sticky;top:20px}
+  .livePrev .panel{padding:14px}
+}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}}
+@media(max-width:900px){
+  .side{display:none}.bnav{display:flex}
+  .main{padding:18px 14px 110px}
+  .actions{bottom:74px}
+  .toast{bottom:90px}
+}
+@media(max-width:640px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stat.sum{grid-column:1/-1}
+  .grid,.sigs{grid-template-columns:1fr}
+  .drow{grid-template-columns:1fr 1fr}
+  .btn.big{width:100%}
+  .cards{grid-template-columns:1fr}
+  .actions .btn{flex:1 1 calc(50% - 10px)}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- print: only the official A4 sheet ---------- */
+@media print{
+  @page{size:A4;margin:0}
+  html,body{background:#fff!important;color:#000}
+  body::before{display:none}
+  body>*:not(#printRoot){display:none!important}
+  #printRoot{display:block!important}
+  #printRoot .sheet{position:static!important;margin:0!important;transform:none!important;box-shadow:none!important;width:210mm;min-height:296mm;overflow:visible}
+  #printRoot .sh-body{min-height:232mm}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">Y</div><div><div class="bt">Y Contract</div><div class="bs">سامانه مدیریت قرارداد</div></div></div>
+    <button class="nav" data-go="dashboard"><i data-ic="home"></i>داشبورد</button>
+    <button class="nav" data-go="new"><i data-ic="plus"></i>قرارداد جدید</button>
+    <button class="nav" data-go="list"><i data-ic="file"></i>مدیریت قراردادها</button>
+    <button class="nav" data-go="settings"><i data-ic="sliders"></i>تنظیمات</button>
+    <div class="grow"></div>
+    <div class="side-box"><small>صاحب سامانه</small><b id="ownerName">یوسف محمدی</b></div>
+    <button class="btn js-backup"><i data-ic="down"></i>خروجی پشتیبان</button>
+    <button class="btn js-restore"><i data-ic="up"></i>بازیابی اطلاعات</button>
+  </aside>
+
+  <main class="main">
+    <!-- ============ DASHBOARD ============ -->
+    <section class="page" id="page-dashboard">
+      <header class="ph">
+        <div><h1>داشبورد</h1><p id="todayLine"></p></div>
+        <button class="btn primary big js-new"><i data-ic="plus"></i>ایجاد قرارداد جدید</button>
+      </header>
+      <div class="stats">
+        <div class="stat" style="--c:#7c5cff"><div class="lb">کل قراردادها</div><div class="nm" id="st_total">۰</div></div>
+        <div class="stat" style="--c:#34d399"><div class="lb">قراردادهای ثبت‌شده</div><div class="nm" id="st_reg">۰</div></div>
+        <div class="stat" style="--c:#fbbf24"><div class="lb">در انتظار امضا</div><div class="nm" id="st_pend">۰</div></div>
+        <div class="stat" style="--c:#fb7185"><div class="lb">نزدیک به تحویل (۳۰ روز)</div><div class="nm" id="st_near">۰</div></div>
+        <div class="stat sum" style="--c:#3b82f6"><div class="lb">مجموع مبالغ</div><div class="nm"><span id="st_sum">۰</span><small>تومان</small></div></div>
+      </div>
+      <div class="two">
+        <div class="panel"><h3>آخرین قراردادهای ثبت‌شده</h3><div id="recent"></div></div>
+        <div class="panel"><h3>نزدیک به تاریخ تحویل</h3><div id="nearList"></div></div>
+      </div>
+    </section>
+
+    <!-- ============ NEW / EDIT ============ -->
+    <section class="page" id="page-new">
+      <header class="ph">
+        <div><h1 id="newTitle">ایجاد قرارداد جدید</h1><p id="newSub">اطلاعات را وارد کنید؛ پیش‌نمایش برگه رسمی هم‌زمان به‌روز می‌شود.</p></div>
+      </header>
+      <div class="newwrap">
+        <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+          <div class="panel">
+            <h3>مشخصات قرارداد</h3>
+            <div class="grid">
+              <div class="fld"><label>شماره قرارداد (خودکار)</label><input type="text" id="f_number" readonly class="ltr"></div>
+              <div class="fld"><label>تاریخ تنظیم (خودکار)</label><input type="text" id="f_created" readonly></div>
+              <div class="fld"><label>نام و نام خانوادگی مشتری <b>*</b></label><input type="text" id="f_customer" autocomplete="off" placeholder="مثلاً: علی رضایی"></div>
+              <div class="fld"><label>کد ملی مشتری (اختیاری)</label><input type="text" id="f_nid" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="۱۰ رقم"></div>
+              <div class="fld"><label>نام و نام خانوادگی برنامه‌نویس</label><input type="text" id="f_dev" autocomplete="off"></div>
+              <div class="fld"><label>تاریخ تحویل پروژه <b>*</b></label>
+                <button type="button" class="inp inp-btn" id="f_delivery"><span class="ph0">انتخاب تاریخ تحویل</span><i data-ic="cal"></i></button>
+                <span class="hint">بازه مجاز: ۱ مهر ۱۴۰۵ تا ۳۰ اسفند ۱۴۰۶</span></div>
+              <div class="fld span2"><label>مبلغ قرارداد (تومان) <b>*</b></label>
+                <input type="text" id="f_amount" inputmode="numeric" autocomplete="off" placeholder="مثلاً ۱۵,۰۰۰,۰۰۰">
+                <div class="amount-view" id="amountView"><div class="a2">مبلغ را وارد کنید تا معادل حروفی نمایش داده شود.</div></div></div>
+              <div class="fld span2"><label>موضوع قرارداد <b>*</b></label><input type="text" id="f_subject" autocomplete="off" placeholder="مثلاً: طراحی و پیاده‌سازی وب‌سایت فروشگاهی"></div>
+              <div class="fld span2"><label>توضیحات و تعهدات</label><textarea id="f_terms" rows="9"></textarea></div>
+              <div class="fld"><label>وضعیت قرارداد</label>
+                <select id="f_status"><option value="auto">خودکار (بر اساس امضاها)</option><option value="registered">ثبت‌شده</option><option value="pending">در انتظار امضا</option><option value="delivered">تحویل‌شده</option></select></div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>امضاها</h3>
+            <div class="sigs" id="sigSlots"></div>
+          </div>
+          <div class="actions">
+            <button class="btn" id="btnPreview"><i data-ic="eye"></i>پیش‌نمایش قرارداد</button>
+            <button class="btn" id="btnPrint"><i data-ic="print"></i>چاپ قرارداد</button>
+            <button class="btn" id="btnPdf"><i data-ic="pdf"></i>ذخیره به‌صورت PDF</button>
+            <button class="btn" id="btnShare"><i data-ic="share"></i>اشتراک‌گذاری</button>
+            <button class="btn primary" id="btnSave"><i data-ic="check"></i>ثبت قرارداد</button>
+            <button class="btn" id="btnNewForm"><i data-ic="plus"></i>ایجاد قرارداد جدید</button>
+          </div>
+        </div>
+        <aside class="livePrev"><div class="panel"><h3>پیش‌نمایش زنده</h3><div class="fit" id="liveFit"></div></div></aside>
+      </div>
+    </section>
+
+    <!-- ============ LIST ============ -->
+    <section class="page" id="page-list">
+      <header class="ph">
+        <div><h1>مدیریت قراردادها</h1><p id="listCount"></p></div>
+        <button class="btn primary js-new"><i data-ic="plus"></i>قرارداد جدید</button>
+      </header>
+      <div class="toolbar">
+        <input class="search" id="q" type="search" placeholder="جست‌وجو بر اساس نام مشتری یا شماره قرارداد…" autocomplete="off">
+        <select class="sel" id="qStatus"><option value="all">همه وضعیت‌ها</option><option value="registered">ثبت‌شده</option><option value="pending">در انتظار امضا</option><option value="delivered">تحویل‌شده</option></select>
+      </div>
+      <div class="cards" id="list"></div>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section class="page" id="page-settings">
+      <header class="ph"><div><h1>تنظیمات</h1><p>اطلاعات شما در قراردادهای بعدی به‌صورت خودکار درج می‌شود.</p></div></header>
+      <div class="panel" style="margin-bottom:16px">
+        <h3>اطلاعات شخصی</h3>
+        <div class="grid">
+          <div class="fld"><label>نام و نام خانوادگی</label><input type="text" id="s_name"></div>
+          <div class="fld"><label>عنوان شغلی</label><input type="text" id="s_title"></div>
+          <div class="fld"><label>شماره تماس</label><input type="tel" id="s_phone" inputmode="tel"></div>
+          <div class="fld"><label>کد ملی (اختیاری)</label><input type="text" id="s_nid" inputmode="numeric" maxlength="10"></div>
+          <div class="fld span2"><label>آدرس</label><input type="text" id="s_addr"></div>
+          <div class="fld span2"><label>متن پیش‌فرض قرارداد (توضیحات و تعهدات)</label><textarea id="s_terms" rows="10"></textarea></div>
+        </div>
+        <div class="row" style="margin-top:16px">
+          <button class="btn primary" id="btnSaveSettings"><i data-ic="check"></i>ذخیره تنظیمات</button>
+          <button class="btn" id="btnResetTerms">بازگرداندن متن پیش‌فرض اولیه</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>پشتیبان‌گیری و انتقال به دستگاه جدید</h3>
+        <p class="hint" style="margin:0 0 14px">فایل پشتیبان شامل همه قراردادها، امضاها و تنظیمات است. با انتخاب آن در دستگاه جدید، اطلاعات بازیابی می‌شود. پیش از بازیابی، تأییدیه نمایش داده می‌شود و می‌توانید اطلاعات را با داده‌های فعلی ادغام کنید.</p>
+        <div class="row">
+          <button class="btn primary js-backup"><i data-ic="down"></i>خروجی پشتیبان</button>
+          <button class="btn js-restore"><i data-ic="up"></i>بازیابی اطلاعات</button>
+        </div>
+        <p class="hint" id="storageNote" style="margin:12px 0 0"></p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="bnav">
+  <button class="nav" data-go="dashboard"><i data-ic="home"></i>داشبورد</button>
+  <button class="nav" data-go="new"><i data-ic="plus"></i>جدید</button>
+  <button class="nav" data-go="list"><i data-ic="file"></i>قراردادها</button>
+  <button class="nav" data-go="settings"><i data-ic="sliders"></i>تنظیمات</button>
+</nav>
+
+<input type="file" id="restoreFile" accept=".json,application/json" hidden>
+<div id="printRoot"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   Y Contract — سامانه مدیریت قرارداد (صاحب سامانه: یوسف محمدی)
+   ===================================================================== */
+
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.prototype.slice.call(r.querySelectorAll(s));
+const FA = '۰۱۲۳۴۵۶۷۸۹';
+const toFa = s => String(s).replace(/\d/g, d => FA[d]);
+const toEn = s => String(s).replace(/[۰-۹]/g, d => FA.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = s => toEn(s).replace(/ي/g, 'ی').replace(/ك/g, 'ک').toLowerCase().trim();
+const fmtMoney = n => toFa(Number(n || 0).toLocaleString('en-US'));
+const p2 = n => String(n).padStart(2, '0');
+const uid = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const MONTHS = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+
+/* ---------- Jalali calendar (jalaali algorithm) ---------- */
+const div = (a, b) => ~~(a / b);
+const mod = (a, b) => a - ~~(a / b) * b;
+const BREAKS = [-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178];
+function jalCal(jy, withoutLeap) {
+  const bl = BREAKS.length; const gy = jy + 621;
+  let leapJ = -14, jp = BREAKS[0], jm, jump = 0, leap, leapG, march, n, i;
+  if (jy < jp || jy >= BREAKS[bl - 1]) throw new Error('سال شمسی نامعتبر');
+  for (i = 1; i < bl; i += 1) {
+    jm = BREAKS[i]; jump = jm - jp;
+    if (jy < jm) break;
+    leapJ = leapJ + div(jump, 33) * 8 + div(mod(jump, 33), 4);
+    jp = jm;
+  }
+  n = jy - jp;
+  leapJ = leapJ + div(n, 33) * 8 + div(mod(n, 33) + 3, 4);
+  if (mod(jump, 33) === 4 && jump - n === 4) leapJ += 1;
+  leapG = div(gy, 4) - div((div(gy, 100) + 1) * 3, 4) - 150;
+  march = 20 + leapJ - leapG;
+  if (withoutLeap) return { gy: gy, march: march };
+  if (jump - n < 6) n = n - jump + div(jump + 4, 33) * 33;
+  leap = mod(mod(n + 1, 33) - 1, 4);
+  if (leap === -1) leap = 4;
+  return { leap: leap, gy: gy, march: march };
+}
+function g2d(gy, gm, gd) {
+  let d = div((gy + div(gm - 8, 6) + 100100) * 1461, 4) + div(153 * mod(gm + 9, 12) + 2, 5) + gd - 34840408;
+  d = d - div(div(gy + 100100 + div(gm - 8, 6), 100) * 3, 4) + 752;
+  return d;
+}
+function d2g(jdn) {
+  let j = 4 * jdn + 139361631;
+  j = j + div(div(4 * jdn + 183187720, 146097) * 3, 4) * 4 - 3908;
+  const i = div(mod(j, 1461), 4) * 5 + 308;
+  const gd = div(mod(i, 153), 5) + 1;
+  const gm = mod(div(i, 153), 12) + 1;
+  const gy = div(j, 1461) - 100100 + div(8 - gm, 6);
+  return { gy: gy, gm: gm, gd: gd };
+}
+function j2d(jy, jm, jd) {
+  const r = jalCal(jy, true);
+  return g2d(r.gy, 3, r.march) + (jm - 1) * 31 - div(jm, 7) * (jm - 7) + jd - 1;
+}
+function d2j(jdn) {
+  const gy = d2g(jdn).gy; let jy = gy - 621;
+  const r = jalCal(jy, false); const jdn1f = g2d(gy, 3, r.march);
+  let k = jdn - jdn1f, jm, jd;
+  if (k >= 0) {
+    if (k <= 185) { jm = 1 + div(k, 31); jd = mod(k, 31) + 1; return { jy: jy, jm: jm, jd: jd }; }
+    k -= 186;
+  } else { jy -= 1; k += 179; if (r.leap === 1) k += 1; }
+  jm = 7 + div(k, 30); jd = mod(k, 30) + 1;
+  return { jy: jy, jm: jm, jd: jd };
+}
+const isLeapJ = jy => jalCal(jy, false).leap === 0;
+const monthLen = (jy, jm) => jm <= 6 ? 31 : (jm <= 11 ? 30 : (isLeapJ(jy) ? 30 : 29));
+const fmtJ = (y, m, d) => y + '/' + p2(m) + '/' + p2(d);
+const parseJ = s => String(s).split('/').map(Number);
+const jdnOf = s => { const a = parseJ(s); return j2d(a[0], a[1], a[2]); };
+function todayJ() {
+  const d = new Date(); const j = d2j(g2d(d.getFullYear(), d.getMonth() + 1, d.getDate()));
+  return fmtJ(j.jy, j.jm, j.jd);
+}
+const dateFa = s => s ? toFa(s) : '—';
+function longDate(s) { if (!s) return '—'; const a = parseJ(s); return toFa(a[2]) + ' ' + MONTHS[a[1] - 1] + ' ' + toFa(a[0]); }
+const daysUntil = s => jdnOf(s) - jdnOf(todayJ());
+const RANGE_MIN = '1405/07/01', RANGE_MAX = '1406/12/30';
+const keyOf = s => { const a = parseJ(s); return a[0] * 10000 + a[1] * 100 + a[2]; };
+const inRange = s => /^\d{4}\/\d{2}\/\d{2}$/.test(s) && keyOf(s) >= keyOf(RANGE_MIN) && keyOf(s) <= keyOf(RANGE_MAX);
+function weekdayIdx(jy, jm, jd) { return (j2d(jy, jm, jd) % 7 + 2) % 7; } // 0 = شنبه
+
+/* ---------- number to Persian words ---------- */
+const ONES = ['', 'یک', 'دو', 'سه', 'چهار', 'پنج', 'شش', 'هفت', 'هشت', 'نه'];
+const TEENS = ['ده', 'یازده', 'دوازده', 'سیزده', 'چهارده', 'پانزده', 'شانزده', 'هفده', 'هجده', 'نوزده'];
+const TENS = ['', '', 'بیست', 'سی', 'چهل', 'پنجاه', 'شصت', 'هفتاد', 'هشتاد', 'نود'];
+const HUND = ['', 'یکصد', 'دویست', 'سیصد', 'چهارصد', 'پانصد', 'ششصد', 'هفتصد', 'هشتصد', 'نهصد'];
+const SCALES = ['', 'هزار', 'میلیون', 'میلیارد', 'تریلیون', 'کوادریلیون'];
+function threeWords(v) {
+  const h = Math.floor(v / 100), r = v % 100, out = [];
+  if (h) out.push(HUND[h]);
+  if (r) {
+    if (r < 10) out.push(ONES[r]);
+    else if (r < 20) out.push(TEENS[r - 10]);
+    else { const t = Math.floor(r / 10), o = r % 10; out.push(TENS[t] + (o ? ' و ' + ONES[o] : '')); }
+  }
+  return out.join(' و ');
+}
+function numWords(num) {
+  const n = String(num).replace(/\D/g, '').replace(/^0+/, '');
+  if (!n) return 'صفر';
+  if (n.length > 18) return '';
+  const groups = [];
+  for (let i = n.length; i > 0; i -= 3) groups.unshift(n.slice(Math.max(0, i - 3), i));
+  const parts = [];
+  groups.forEach((g, i) => {
+    const v = +g; if (!v) return;
+    const sc = SCALES[groups.length - 1 - i];
+    parts.push(threeWords(v) + (sc ? ' ' + sc : ''));
+  });
+  return parts.join(' و ');
+}
+
+/* ---------- constants ---------- */
+const DEFAULT_TERMS = [
+  '۱. برنامه‌نویس متعهد می‌شود پروژه موضوع این قرارداد را مطابق توضیحات توافق‌شده و در موعد مقرر تحویل دهد.',
+  '۲. کارفرما متعهد است اطلاعات، محتوا و دسترسی‌های لازم برای انجام پروژه را به‌موقع در اختیار برنامه‌نویس قرار دهد.',
+  '۳. هرگونه تغییر یا افزودن قابلیت خارج از موضوع قرارداد، منوط به توافق کتبی طرفین و هزینه جداگانه است.',
+  '۴. مبلغ قرارداد مطابق توافق طرفین پرداخت می‌شود و تأخیر در پرداخت، موجب تأخیر در تحویل پروژه خواهد بود.',
+  '۵. برنامه‌نویس پس از تحویل نهایی، رفع اشکالات فنی ناشی از کدنویسی را در بازه توافق‌شده بدون دریافت هزینه انجام می‌دهد.',
+  '۶. طرفین متعهد به حفظ محرمانگی اطلاعات یکدیگر هستند.',
+  '۷. در صورت بروز اختلاف، ابتدا از راه مذاکره و در صورت عدم توافق، از طریق مراجع قضایی صالح اقدام می‌شود.',
+  '۸. این قرارداد در دو نسخه با اعتبار یکسان تنظیم شده و پس از امضای طرفین لازم‌الاجراست.'
+].join('\n');
+const DEFAULT_SETTINGS = { name: 'یوسف محمدی', title: 'برنامه‌نویس و توسعه‌دهنده وب', phone: '', nid: '', addr: '', terms: DEFAULT_TERMS };
+const ST = {
+  registered: { t: 'ثبت‌شده', cls: 'b-ok' },
+  pending: { t: 'در انتظار امضا', cls: 'b-wait' },
+  delivered: { t: 'تحویل‌شده', cls: 'b-done' }
+};
+
+/* ---------- icons ---------- */
+const ICONS = {
+  home: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  plus: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>',
+  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+  sliders: '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
+  down: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  up: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+  cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+  eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+  print: '<polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+  pdf: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="9 15 12 18 15 15"/><line x1="12" y1="11" x2="12" y2="18"/>',
+  share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/>',
+  check: '<polyline points="20 6 9 17 4 12"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
+  pen: '<path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18z"/><path d="M2 2l7.6 7.6"/><circle cx="11" cy="11" r="2"/>',
+  chev: '<polyline points="9 18 15 12 9 6"/>',
+  chevl: '<polyline points="15 18 9 12 15 6"/>'
+};
+const ic = n => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[n] || '') + '</svg>';
+function paintIcons(root) { $$('[data-ic]', root || document).forEach(el => { el.outerHTML = ic(el.getAttribute('data-ic')); }); }
+
+/* ---------- toast / modal / confirm ---------- */
+let toastTimer;
+function toast(msg, type) {
+  $$('.toast').forEach(t => t.remove());
+  const t = document.createElement('div');
+  t.className = 'toast ' + (type || 'ok'); t.textContent = msg;
+  document.body.appendChild(t);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.remove(), type === 'err' ? 5200 : 3200);
+}
+function modal(html, opts) {
+  opts = opts || {};
+  const ov = document.createElement('div'); ov.className = 'ov';
+  ov.innerHTML = '<div class="mdl ' + (opts.cls || '') + '" role="dialog" aria-modal="true">' + html + '</div>';
+  document.body.appendChild(ov); document.body.classList.add('noscroll');
+  paintIcons(ov);
+  let closed = false;
+  const close = () => {
+    if (closed) return; closed = true;
+    ov.classList.add('out');
+    setTimeout(() => { ov.remove(); if (!$$('.ov').length) document.body.classList.remove('noscroll'); }, 180);
+    if (opts.onClose) opts.onClose();
+  };
+  if (!opts.sticky) ov.addEventListener('mousedown', e => { if (e.target === ov) close(); });
+  return { ov: ov, box: ov.firstChild, close: close };
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { const all = $$('.ov'); const last = all[all.length - 1]; if (last) last.dispatchEvent(new CustomEvent('esc')); }
+});
+function confirmBox(title, msg, o) {
+  o = o || {};
+  return new Promise(res => {
+    const m = modal('<h3>' + esc(title) + '</h3><p>' + esc(msg) + '</p><div class="row end"><button class="btn" data-r="0">' + esc(o.cancel || 'انصراف') + '</button><button class="btn ' + (o.danger ? 'danger' : 'primary') + '" data-r="1">' + esc(o.ok || 'تأیید') + '</button></div>',
+      { cls: 'sm', onClose: () => res(false) });
+    m.ov.addEventListener('esc', m.close);
+    m.box.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b) { res(b.dataset.r === '1'); m.close(); } });
+  });
+}
+
+/* ---------- IndexedDB ---------- */
+let db = null;
+const DB_NAME = 'YContractDB', DB_VER = 1;
+function openDB() {
+  return new Promise((res, rej) => {
+    if (!window.indexedDB) return rej(new Error('مرورگر شما از IndexedDB پشتیبانی نمی‌کند.'));
+    const r = indexedDB.open(DB_NAME, DB_VER);
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      if (!d.objectStoreNames.contains('contracts')) d.createObjectStore('contracts', { keyPath: 'id' });
+      if (!d.objectStoreNames.contains('settings')) d.createObjectStore('settings', { keyPath: 'key' });
+    };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error || new Error('باز کردن پایگاه داده ناموفق بود.'));
+    r.onblocked = () => rej(new Error('پایگاه داده توسط تب دیگری قفل شده است.'));
+  });
+}
+const rp = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const store = (n, m) => db.transaction(n, m || 'readonly').objectStore(n);
+const dbAll = n => rp(store(n).getAll());
+const dbGet = (n, k) => rp(store(n).get(k));
+const dbPut = (n, v) => rp(store(n, 'readwrite').put(v));
+const dbDel = (n, k) => rp(store(n, 'readwrite').delete(k));
+const dbClear = n => rp(store(n, 'readwrite').clear());
+
+/* ---------- app state ---------- */
+let contracts = [];
+let settings = Object.assign({}, DEFAULT_SETTINGS);
+let counter = 0;
+let curPage = 'dashboard';
+const F = { editingId: null, number: '', createdDate: '', createdAt: 0, dev: {}, delivery: '', amount: '', sig: { customer: '', dev: '' }, registered: true, dirty: false };
+
+const fmtNum = (jdate, n) => 'YC-' + String(jdate).split('/')[0] + '-' + String(n).padStart(4, '0');
+function nextNumber(jdate) {
+  return new Promise((res, rej) => {
+    const tx = db.transaction('settings', 'readwrite'); const st = tx.objectStore('settings');
+    const rq = st.get('counter'); let n = 0;
+    rq.onsuccess = () => { n = Math.max(rq.result ? rq.result.value : 0, counter) + 1; st.put({ key: 'counter', value: n }); };
+    tx.oncomplete = () => { counter = n; res(fmtNum(jdate, n)); };
+    tx.onerror = () => rej(tx.error);
+    tx.onabort = () => rej(tx.error);
+  });
+}
+const maxSeq = list => list.reduce((m, c) => { const x = /-(\d+)$/.exec(c.number || ''); return x ? Math.max(m, +x[1]) : m; }, 0);
+
+async function loadAll() {
+  const st = await dbGet('settings', 'profile');
+  settings = Object.assign({}, DEFAULT_SETTINGS, st ? st.value : {});
+  const ct = await dbGet('settings', 'counter');
+  contracts = await dbAll('contracts');
+  counter = Math.max(ct ? ct.value : 0, maxSeq(contracts));
+  contracts.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+}
+async function refresh() {
+  contracts = await dbAll('contracts');
+  contracts.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  renderDashboard(); renderList();
+}
+
+/* ---------- sheet (official A4 paper) ---------- */
+function renderSheet(c) {
+  const dev = c.dev || {};
+  const devName = c.devName || dev.name || '';
+  const amount = Number(c.amount || 0);
+  const kv = (k, v) => '<div class="kv"><span>' + k + ':</span><b>' + (v ? esc(v) : '<i class="muted0">—</i>') + '</b></div>';
+  const sig = (img, title, name) =>
+    '<div class="sh-sig">' + title + (img ? '<img alt="امضا" src="' + img + '">' : '') + '<small>' + esc(name || '') + '</small></div>';
+  return '<div class="sheet">' +
+    '<div class="sh-head"><div class="sh-brand"><div class="sh-logo">Y</div><div><div class="sh-bn">Y Contract</div><div class="sh-bs">' + esc(dev.title || settings.title || 'ارائه خدمات برنامه‌نویسی') + ' — ' + esc(devName) + '</div></div></div>' +
+    '<div class="sh-meta">شماره قرارداد: <b dir="ltr">' + toFa(esc(c.number || '—')) + '</b><br>تاریخ تنظیم: <b>' + longDate(c.createdDate) + '</b></div></div>' +
+    '<div class="sh-body">' +
+    '<h1 class="sh-title">قرارداد ارائه خدمات برنامه‌نویسی</h1><div class="sh-orn"></div>' +
+    '<div class="sh-sec"><h3>ماده ۱ — مشخصات طرفین</h3><div class="parties">' +
+      '<div class="party"><h4>کارفرما (مشتری)</h4>' + kv('نام و نام خانوادگی', c.customerName) + kv('کد ملی', c.customerNid ? toFa(c.customerNid) : '') + '</div>' +
+      '<div class="party"><h4>برنامه‌نویس (پیمانکار)</h4>' + kv('نام و نام خانوادگی', devName) + kv('عنوان شغلی', dev.title) + kv('کد ملی', dev.nid ? toFa(dev.nid) : '') + kv('شماره تماس', dev.phone ? toFa(dev.phone) : '') + kv('آدرس', dev.addr) + '</div>' +
+    '</div></div>' +
+    '<div class="sh-sec"><h3>ماده ۲ — موضوع قرارداد</h3><div class="sh-text">' + (c.subject ? esc(c.subject) : '<i class="muted0">—</i>') + '</div></div>' +
+    '<div class="sh-sec"><h3>ماده ۳ — مبلغ قرارداد</h3><div class="sh-amount"><div class="n">' + (amount ? fmtMoney(amount) + ' تومان' : '—') + '</div><div>' + (amount ? 'به حروف: ' + esc(numWords(amount)) + ' تومان' : '') + '</div></div></div>' +
+    '<div class="sh-sec"><h3>ماده ۴ — تاریخ تحویل پروژه</h3><div class="sh-text">' + (c.deliveryDate ? 'تاریخ تحویل نهایی پروژه <b>' + longDate(c.deliveryDate) + '</b> (' + toFa(c.deliveryDate) + ') می‌باشد.' : '<i class="muted0">—</i>') + '</div></div>' +
+    '<div class="sh-sec"><h3>ماده ۵ — شرایط و تعهدات</h3><div class="sh-text">' + esc(c.terms || '') + '</div></div>' +
+    '<div class="sh-sigs">' + sig(c.customerSig, 'امضای کارفرما (مشتری)', c.customerName) + sig(c.devSig, 'امضای برنامه‌نویس', devName) + '</div>' +
+    '</div>' +
+    '<div class="sh-foot"><span>Y Contract — سامانه مدیریت قرارداد</span><span dir="ltr">' + toFa(esc(c.number || '')) + '</span></div>' +
+    '</div>';
+}
+function fit(box) {
+  const sh = box.firstElementChild; if (!sh) return;
+  const w = box.clientWidth; if (!w) return;
+  const s = Math.min(1, w / 794);
+  sh.style.transform = 'scale(' + s + ')';
+  box.style.height = Math.ceil(sh.offsetHeight * s) + 'px';
+}
+function showSheet(box, c) { box.innerHTML = renderSheet(c); fit(box); }
+window.addEventListener('resize', () => $$('.fit').forEach(fit));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => $$('.fit').forEach(fit));
+
+function doPrint(c) {
+  try {
+    $('#printRoot').innerHTML = renderSheet(c);
+    const old = document.title;
+    document.title = 'قرارداد-' + (c.number || '');
+    const back = () => { document.title = old; window.removeEventListener('afterprint', back); };
+    window.addEventListener('afterprint', back);
+    setTimeout(() => { window.print(); setTimeout(back, 1500); }, 120);
+  } catch (e) { toast('چاپ قرارداد با خطا مواجه شد: ' + e.message, 'err'); }
+}
+function doPdf(c) {
+  toast('در پنجره چاپ، مقصد را «ذخیره به‌صورت PDF» انتخاب کنید.', 'ok');
+  setTimeout(() => doPrint(c), 900);
+}
+async function shareContract(c) {
+  const text = 'قرارداد ارائه خدمات برنامه‌نویسی\nشماره: ' + toFa(c.number) + '\nمشتری: ' + c.customerName + '\nبرنامه‌نویس: ' + (c.devName || '') +
+    '\nمبلغ: ' + fmtMoney(c.amount) + ' تومان (' + numWords(c.amount) + ' تومان)\nتاریخ تنظیم: ' + longDate(c.createdDate) + '\nتاریخ تحویل: ' + longDate(c.deliveryDate) + '\nموضوع: ' + (c.subject || '');
+  try {
+    if (navigator.share) { await navigator.share({ title: 'قرارداد ' + toFa(c.number), text: text }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); toast('خلاصه قرارداد کپی شد؛ می‌توانید در پیام‌رسان بچسبانید.'); return; }
+  } catch (e) { /* fall through */ }
+  const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast('خلاصه قرارداد کپی شد.'); } catch (e) { toast('اشتراک‌گذاری در این مرورگر ممکن نیست.', 'err'); }
+  ta.remove();
+}
+
+/* ---------- navigation ---------- */
+function go(p) {
+  curPage = p;
+  $$('.page').forEach(s => s.classList.toggle('on', s.id === 'page-' + p));
+  $$('.nav').forEach(n => n.classList.toggle('on', n.dataset.go === p));
+  window.scrollTo(0, 0);
+  if (p === 'dashboard') renderDashboard();
+  if (p === 'list') renderList();
+  if (p === 'settings') fillSettings();
+  if (p === 'new') { renderSigs(); updatePreview(); }
+}
+function nav(p) {
+  if (p === 'new' && curPage !== 'new' && !F.dirty) resetForm();
+  go(p);
+}
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if (g) { nav(g.dataset.go); return; }
+  if (e.target.closest('.js-new')) { nav('new'); return; }
+  if (e.target.closest('.js-backup')) { exportBackup(); return; }
+  if (e.target.closest('.js-restore')) { $('#restoreFile').click(); return; }
+});
+
+/* ---------- dashboard ---------- */
+function animateNum(el, target, fmt) {
+  const t0 = performance.now(), dur = 700;
+  const step = now => {
+    const k = Math.min(1, (now - t0) / dur), v = Math.round(target * (1 - Math.pow(1 - k, 3)));
+    el.textContent = fmt(v);
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function nearContracts() {
+  return contracts.filter(c => c.status !== 'delivered' && c.deliveryDate && daysUntil(c.deliveryDate) <= 30)
+    .sort((a, b) => jdnOf(a.deliveryDate) - jdnOf(b.deliveryDate));
+}
+function itemRow(c, extra) {
+  const st = ST[c.status] || ST.pending;
+  return '<div class="item" data-view="' + c.id + '"><div><div class="nm1">' + esc(c.customerName) + '</div><div class="sub"><span dir="ltr">' + toFa(esc(c.number)) + '</span> · ' + fmtMoney(c.amount) + ' تومان</div></div><div class="end">' + (extra || '<span class="badge ' + st.cls + '">' + st.t + '</span>') + '</div></div>';
+}
+function renderDashboard() {
+  const near = nearContracts();
+  const sum = contracts.reduce((s, c) => s + Number(c.amount || 0), 0);
+  animateNum($('#st_total'), contracts.length, v => toFa(v));
+  animateNum($('#st_reg'), contracts.filter(c => c.registered).length, v => toFa(v));
+  animateNum($('#st_pend'), contracts.filter(c => c.status === 'pending').length, v => toFa(v));
+  animateNum($('#st_near'), near.length, v => toFa(v));
+  animateNum($('#st_sum'), sum, v => fmtMoney(v));
+  $('#todayLine').textContent = 'امروز ' + longDate(todayJ()) + ' — خوش آمدید ' + (settings.name || '');
+  $('#ownerName').textContent = settings.name || 'یوسف محمدی';
+  const reg = contracts.filter(c => c.registered).slice(0, 6);
+  $('#recent').innerHTML = reg.length ? reg.map(c => itemRow(c)).join('') : '<div class="empty">هنوز قراردادی ثبت نشده است. با دکمه «ایجاد قرارداد جدید» شروع کنید.</div>';
+  $('#nearList').innerHTML = near.length ? near.slice(0, 6).map(c => {
+    const d = daysUntil(c.deliveryDate);
+    const b = d < 0 ? '<span class="badge b-late">' + toFa(-d) + ' روز گذشته</span>' : (d === 0 ? '<span class="badge b-late">امروز</span>' : '<span class="badge b-wait">' + toFa(d) + ' روز مانده</span>');
+    return itemRow(c, b);
+  }).join('') : '<div class="empty">قراردادی نزدیک به تاریخ تحویل نیست.</div>';
+}
+document.addEventListener('click', e => {
+  const it = e.target.closest('[data-view]'); if (it) openContractModal(contracts.find(c => c.id === it.dataset.view));
+});
+
+/* ---------- list ---------- */
+function cCard(c) {
+  const st = ST[c.status] || ST.pending;
+  return '<article class="ccard" data-id="' + c.id + '">' +
+    '<div class="cc-top"><div><div class="cc-num">' + toFa(esc(c.number)) + '</div><div class="cc-name">' + esc(c.customerName) + '</div></div><span class="badge ' + st.cls + '">' + st.t + '</span></div>' +
+    '<div class="cc-info"><div><span>مبلغ قرارداد</span><b>' + fmtMoney(c.amount) + ' تومان</b></div><div><span>تاریخ ثبت</span><b>' + dateFa(c.createdDate) + '</b></div><div><span>تاریخ تحویل</span><b>' + dateFa(c.deliveryDate) + '</b></div></div>' +
+    '<div class="cc-subj">' + esc(c.subject || '') + '</div>' +
+    '<div class="cc-ctl"><label class="chk"><input type="checkbox" data-act="reg" ' + (c.registered ? 'checked' : '') + '><span>ثبت‌شده</span></label>' +
+    '<select class="sel" data-act="st"><option value="registered"' + (c.status === 'registered' ? ' selected' : '') + '>ثبت‌شده</option><option value="pending"' + (c.status === 'pending' ? ' selected' : '') + '>در انتظار امضا</option><option value="delivered"' + (c.status === 'delivered' ? ' selected' : '') + '>تحویل‌شده</option></select></div>' +
+    '<div class="cc-act"><button class="btn sm" data-act="view">جزئیات</button><button class="btn sm" data-act="edit">ویرایش</button><button class="btn sm" data-act="print">چاپ</button><button class="btn sm" data-act="pdf">PDF</button><button class="btn sm danger" data-act="del">حذف</button></div>' +
+    '</article>';
+}
+function renderList() {
+  const q = norm($('#q').value), sf = $('#qStatus').value;
+  const rows = contracts.filter(c => (sf === 'all' || c.status === sf) && (!q || norm(c.customerName).indexOf(q) > -1 || norm(c.number).indexOf(q) > -1));
+  $('#listCount').textContent = toFa(rows.length) + ' قرارداد از ' + toFa(contracts.length);
+  $('#list').innerHTML = rows.length ? rows.map(cCard).join('') : '<div class="empty panel" style="grid-column:1/-1">' + (contracts.length ? 'قراردادی با این جست‌وجو پیدا نشد.' : 'هنوز قراردادی ثبت نشده است.') + '</div>';
+}
+$('#q').addEventListener('input', renderList);
+$('#qStatus').addEventListener('change', renderList);
+async function patchContract(id, patch) {
+  const c = await dbGet('contracts', id); if (!c) return;
+  Object.assign(c, patch, { updatedAt: Date.now() });
+  await dbPut('contracts', c); await refresh();
+}
+$('#list').addEventListener('change', async e => {
+  const art = e.target.closest('.ccard'); if (!art) return; const id = art.dataset.id;
+  try {
+    if (e.target.dataset.act === 'reg') { await patchContract(id, { registered: e.target.checked }); toast(e.target.checked ? 'قرارداد ثبت‌شده علامت خورد.' : 'علامت ثبت‌شده برداشته شد.'); }
+    if (e.target.dataset.act === 'st') { await patchContract(id, { status: e.target.value }); toast('وضعیت قرارداد به‌روز شد.'); }
+  } catch (err) { toast('ذخیره تغییر ناموفق بود: ' + err.message, 'err'); }
+});
+$('#list').addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]'); const art = e.target.closest('.ccard'); if (!b || !art) return;
+  const c = contracts.find(x => x.id === art.dataset.id); if (!c) return;
+  const a = b.dataset.act;
+  if (a === 'view') openContractModal(c);
+  if (a === 'edit') editContract(c.id);
+  if (a === 'print') doPrint(c);
+  if (a === 'pdf') doPdf(c);
+  if (a === 'del') deleteContract(c.id);
+});
+async function deleteContract(id) {
+  const c = contracts.find(x => x.id === id); if (!c) return;
+  const ok = await confirmBox('حذف قرارداد', 'قرارداد «' + toFa(c.number) + '» مربوط به ' + c.customerName + ' برای همیشه حذف می‌شود. این کار قابل بازگشت نیست.', { ok: 'حذف قرارداد', danger: true });
+  if (!ok) return;
+  try { await dbDel('contracts', id); await refresh(); toast('قرارداد حذف شد.'); } catch (e) { toast('حذف ناموفق بود: ' + e.message, 'err'); }
+}
+
+/* ---------- contract details modal ---------- */
+function openContractModal(c, fromForm) {
+  if (!c) return;
+  const st = ST[c.status] || ST.pending;
+  const html = '<div class="mtool">' +
+    '<button class="btn sm" data-m="print"><i data-ic="print"></i>چاپ</button>' +
+    '<button class="btn sm" data-m="pdf"><i data-ic="pdf"></i>ذخیره PDF</button>' +
+    '<button class="btn sm" data-m="share"><i data-ic="share"></i>اشتراک‌گذاری</button>' +
+    (fromForm ? '' : '<button class="btn sm" data-m="edit"><i data-ic="edit"></i>ویرایش</button><button class="btn sm danger" data-m="del"><i data-ic="trash"></i>حذف</button>') +
+    '<span class="grow"></span><button class="btn sm" data-m="close">بستن</button></div>' +
+    (fromForm ? '' : '<div class="drow"><div><span>وضعیت</span><span class="badge ' + st.cls + '">' + st.t + '</span></div><div><span>تاریخ ثبت</span><b>' + dateFa(c.createdDate) + '</b></div><div><span>تاریخ تحویل</span><b>' + dateFa(c.deliveryDate) + '</b></div></div>') +
+    '<div class="fit" id="mFit"></div>' +
+    (fromForm ? '' : '<div class="dsig"><div>امضای مشتری<div class="sigprev">' + (c.customerSig ? '<img alt="" src="' + c.customerSig + '">' : 'امضا نشده') + '</div></div><div>امضای برنامه‌نویس<div class="sigprev">' + (c.devSig ? '<img alt="" src="' + c.devSig + '">' : 'امضا نشده') + '</div></div></div>');
+  const m = modal(html, { cls: 'wide' });
+  m.ov.addEventListener('esc', m.close);
+  showSheet($('#mFit', m.box), c);
+  setTimeout(() => fit($('#mFit', m.box)), 60);
+  m.box.addEventListener('click', e => {
+    const b = e.target.closest('[data-m]'); if (!b) return; const a = b.dataset.m;
+    if (a === 'close') m.close();
+    if (a === 'print') doPrint(c);
+    if (a === 'pdf') doPdf(c);
+    if (a === 'share') shareContract(c);
+    if (a === 'edit') { m.close(); editContract(c.id); }
+    if (a === 'del') { m.close(); deleteContract(c.id); }
+  });
+}
+
+/* ---------- form ---------- */
+function resetForm() {
+  const now = new Date();
+  F.editingId = null; F.createdDate = todayJ(); F.createdAt = now.getTime();
+  F.number = fmtNum(F.createdDate, counter + 1);
+  F.dev = { title: settings.title, phone: settings.phone, nid: settings.nid, addr: settings.addr };
+  F.delivery = ''; F.amount = ''; F.sig = { customer: '', dev: '' }; F.registered = true; F.dirty = false;
+  $('#f_number').value = toFa(F.number);
+  $('#f_created').value = longDate(F.createdDate);
+  $('#f_customer').value = ''; $('#f_nid').value = '';
+  $('#f_dev').value = settings.name || '';
+  $('#f_amount').value = ''; $('#f_subject').value = '';
+  $('#f_terms').value = settings.terms || DEFAULT_TERMS;
+  $('#f_status').value = 'auto';
+  $('#newTitle').textContent = 'ایجاد قرارداد جدید';
+  $('#newSub').textContent = 'اطلاعات را وارد کنید؛ پیش‌نمایش برگه رسمی هم‌زمان به‌روز می‌شود.';
+  paintDelivery(); updateWords(); renderSigs(); updatePreview();
+}
+function loadForm(c) {
+  F.editingId = c.id; F.number = c.number; F.createdDate = c.createdDate; F.createdAt = c.createdAt || Date.now();
+  F.dev = Object.assign({}, c.dev || {}); F.delivery = c.deliveryDate || ''; F.amount = String(c.amount || '');
+  F.sig = { customer: c.customerSig || '', dev: c.devSig || '' }; F.registered = !!c.registered; F.dirty = false;
+  $('#f_number').value = toFa(c.number); $('#f_created').value = longDate(c.createdDate);
+  $('#f_customer').value = c.customerName || ''; $('#f_nid').value = c.customerNid ? toFa(c.customerNid) : '';
+  $('#f_dev').value = c.devName || ''; $('#f_amount').value = c.amount ? fmtMoney(c.amount) : '';
+  $('#f_subject').value = c.subject || ''; $('#f_terms').value = c.terms || '';
+  $('#f_status').value = c.status || 'auto';
+  $('#newTitle').textContent = 'ویرایش قرارداد';
+  $('#newSub').textContent = 'شماره قرارداد: ' + toFa(c.number);
+  paintDelivery(); updateWords(); renderSigs(); updatePreview();
+}
+function editContract(id) {
+  const c = contracts.find(x => x.id === id); if (!c) return;
+  loadForm(c); go('new');
+}
+function readForm() {
+  const amount = Number(toEn(F.amount).replace(/\D/g, '') || 0);
+  return {
+    id: F.editingId, number: F.number, customerName: $('#f_customer').value.trim(),
+    customerNid: toEn($('#f_nid').value).replace(/\D/g, ''), devName: $('#f_dev').value.trim(), dev: F.dev,
+    createdDate: F.createdDate, createdAt: F.createdAt, deliveryDate: F.delivery, amount: amount,
+    subject: $('#f_subject').value.trim(), terms: $('#f_terms').value,
+    customerSig: F.sig.customer, devSig: F.sig.dev, status: $('#f_status').value, registered: F.registered
+  };
+}
+function validate(c, full) {
+  if (!c.customerName) return 'نام و نام خانوادگی مشتری را وارد کنید.';
+  if (c.customerNid && !/^\d{10}$/.test(c.customerNid)) return 'کد ملی باید دقیقاً ۱۰ رقم باشد.';
+  if (!full) return '';
+  if (!c.devName) return 'نام برنامه‌نویس را وارد کنید.';
+  if (!c.deliveryDate) return 'تاریخ تحویل پروژه را انتخاب کنید.';
+  if (!inRange(c.deliveryDate)) return 'تاریخ تحویل باید بین ۱ مهر ۱۴۰۵ تا ۳۰ اسفند ۱۴۰۶ باشد.';
+  if (!(c.amount > 0)) return 'مبلغ قرارداد را وارد کنید.';
+  if (!c.subject) return 'موضوع قرارداد را بنویسید.';
+  return '';
+}
+let prevQueued = false;
+function updatePreview() {
+  if (prevQueued) return; prevQueued = true;
+  requestAnimationFrame(() => {
+    prevQueued = false;
+    const box = $('#liveFit');
+    if (curPage === 'new' && box && box.offsetParent !== null) showSheet(box, readForm());
+  });
+}
+function markDirty() { F.dirty = true; updatePreview(); }
+function updateWords() {
+  const digits = toEn(F.amount).replace(/\D/g, '');
+  const v = $('#amountView');
+  if (!digits || !+digits) { v.innerHTML = '<div class="a2">مبلغ را وارد کنید تا معادل حروفی نمایش داده شود.</div>'; return; }
+  const w = numWords(digits);
+  v.innerHTML = '<div class="a1">' + fmtMoney(digits) + ' تومان</div><div class="a2">' + (w ? esc(w) + ' تومان' : 'عدد بیش از حد بزرگ است.') + '</div>';
+}
+$('#f_amount').addEventListener('input', e => {
+  const el = e.target;
+  const caret = el.selectionStart || 0;
+  const before = toEn(el.value.slice(0, caret)).replace(/\D/g, '').length;
+  let digits = toEn(el.value).replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 15);
+  F.amount = digits;
+  const shown = digits ? fmtMoney(digits) : '';
+  el.value = shown;
+  let cnt = 0, pos = 0;
+  while (pos < shown.length && cnt < before) { if (/[۰-۹]/.test(shown[pos])) cnt++; pos++; }
+  try { el.setSelectionRange(pos, pos); } catch (err) { /* ignore */ }
+  updateWords(); markDirty();
+});
+['f_customer', 'f_nid', 'f_dev', 'f_subject', 'f_terms'].forEach(id => $('#' + id).addEventListener('input', markDirty));
+$('#f_nid').addEventListener('input', e => { e.target.value = toFa(toEn(e.target.value).replace(/\D/g, '').slice(0, 10)); });
+$('#f_status').addEventListener('change', markDirty);
+
+function paintDelivery() {
+  const b = $('#f_delivery');
+  b.innerHTML = (F.delivery ? '<span>' + longDate(F.delivery) + '</span>' : '<span class="ph0">انتخاب تاریخ تحویل</span>') + ic('cal');
+}
+$('#f_delivery').addEventListener('click', async () => {
+  const r = await openDatePicker(F.delivery);
+  if (r) { F.delivery = r; paintDelivery(); markDirty(); }
+});
+
+/* ---------- Jalali date picker (restricted range) ---------- */
+function openDatePicker(current) {
+  return new Promise(res => {
+    const mn = parseJ(RANGE_MIN), mx = parseJ(RANGE_MAX);
+    let sel = current && inRange(current) ? current : '';
+    let y, mo;
+    if (sel) { const a = parseJ(sel); y = a[0]; mo = a[1]; } else { y = mn[0]; mo = mn[1]; const t = parseJ(todayJ()); if (keyOf(todayJ()) >= keyOf(RANGE_MIN) && keyOf(todayJ()) <= keyOf(RANGE_MAX)) { y = t[0]; mo = t[1]; } }
+    const m = modal('<h3>انتخاب تاریخ تحویل پروژه</h3><div id="calBody"></div><div class="hint" style="margin:10px 0 14px">فقط تاریخ‌های ۱ مهر ۱۴۰۵ تا ۳۰ اسفند ۱۴۰۶ قابل انتخاب است.</div><div class="row end"><button class="btn" data-c="x">انصراف</button></div>', { onClose: () => res(null) });
+    m.ov.addEventListener('esc', m.close);
+    const tj = todayJ();
+    function draw() {
+      const len = monthLen(y, mo), first = weekdayIdx(y, mo, 1);
+      const monthKey = y * 100 + mo, minM = mn[0] * 100 + mn[1], maxM = mx[0] * 100 + mx[1];
+      let h = '<div class="cal-h"><button class="btn sm" data-c="next"' + (monthKey >= maxM ? ' disabled' : '') + '>' + ic('chevl') + '</button><b>' + MONTHS[mo - 1] + ' ' + toFa(y) + '</b><button class="btn sm" data-c="prev"' + (monthKey <= minM ? ' disabled' : '') + '>' + ic('chev') + '</button></div><div class="cal">';
+      ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'].forEach(w => { h += '<div class="wd">' + w + '</div>'; });
+      for (let i = 0; i < first; i++) h += '<span></span>';
+      for (let d = 1; d <= len; d++) {
+        const s = fmtJ(y, mo, d), ok = inRange(s);
+        h += '<button data-d="' + s + '"' + (ok ? '' : ' disabled') + ' class="' + (s === sel ? 'sel1 ' : '') + (s === tj ? 'tdy' : '') + '">' + toFa(d) + '</button>';
+      }
+      $('#calBody', m.box).innerHTML = h + '</div>';
+    }
+    draw();
+    m.box.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.d) { res(b.dataset.d); m.close(); return; }
+      const a = b.dataset.c;
+      if (a === 'x') m.close();
+      if (a === 'next') { mo++; if (mo > 12) { mo = 1; y++; } draw(); }
+      if (a === 'prev') { mo--; if (mo < 1) { mo = 12; y--; } draw(); }
+    });
+  });
+}
+
+/* ---------- signatures ---------- */
+function renderSigs() {
+  const slot = (k, label, btn) =>
+    '<div class="sigslot"><b>' + label + '</b><div class="sigprev">' + (F.sig[k] ? '<img alt="امضا" src="' + F.sig[k] + '">' : 'هنوز امضا نشده') + '</div>' +
+    '<div class="row"><button class="btn primary sm" data-sig="' + k + '">' + ic('pen') + btn + '</button>' + (F.sig[k] ? '<button class="btn sm danger" data-sigdel="' + k + '">حذف امضا</button>' : '') + '</div></div>';
+  $('#sigSlots').innerHTML = slot('customer', 'امضای مشتری', 'امضای مشتری') + slot('dev', 'امضای برنامه‌نویس', 'امضای من');
+}
+$('#sigSlots').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.sig) {
+    const k = b.dataset.sig;
+    const img = await openSigPad(k === 'customer' ? 'امضای مشتری' : 'امضای برنامه‌نویس');
+    if (img) { F.sig[k] = img; renderSigs(); markDirty(); toast('امضا ثبت شد.'); }
+  }
+  if (b.dataset.sigdel) { F.sig[b.dataset.sigdel] = ''; renderSigs(); markDirty(); }
+});
+function openSigPad(title) {
+  return new Promise(res => {
+    const m = modal('<h3>' + esc(title) + '</h3><div class="sigbox"><canvas></canvas><div class="sighint">اینجا با انگشت یا ماوس امضا کنید</div></div>' +
+      '<div class="row"><button class="btn" data-s="clear">پاک کردن امضا</button><span class="grow"></span><button class="btn" data-s="cancel">انصراف</button><button class="btn primary" data-s="ok">تأیید و ثبت امضا</button></div>',
+      { cls: 'sig', sticky: true, onClose: () => res(null) });
+    m.ov.addEventListener('esc', m.close);
+    const cv = $('canvas', m.box), ctx = cv.getContext('2d'), hint = $('.sighint', m.box);
+    let dpr = 1, lastW = 0, drawing = false, last = null, prevMid = null, drawn = false, bb = null;
+    function size() {
+      const r = cv.getBoundingClientRect(); if (!r.width || Math.round(r.width) === lastW) return;
+      lastW = Math.round(r.width); dpr = Math.max(1, window.devicePixelRatio || 1);
+      cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = 2.8; ctx.strokeStyle = '#0b1a5a'; ctx.fillStyle = '#0b1a5a';
+      drawn = false; bb = null; hint.style.opacity = 1;
+    }
+    setTimeout(size, 30);
+    window.addEventListener('resize', size);
+    const origClose = m.close;
+    const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    const grow = p => { if (!bb) bb = { x1: p.x, y1: p.y, x2: p.x, y2: p.y }; else { bb.x1 = Math.min(bb.x1, p.x); bb.y1 = Math.min(bb.y1, p.y); bb.x2 = Math.max(bb.x2, p.x); bb.y2 = Math.max(bb.y2, p.y); } };
+    cv.addEventListener('pointerdown', e => {
+      e.preventDefault(); size();
+      try { cv.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      drawing = true; last = pos(e); prevMid = last; drawn = true; hint.style.opacity = 0; grow(last);
+      ctx.beginPath(); ctx.arc(last.x, last.y, 1.4, 0, Math.PI * 2); ctx.fill();
+    });
+    cv.addEventListener('pointermove', e => {
+      if (!drawing) return; e.preventDefault();
+      const p = pos(e), mid = { x: (last.x + p.x) / 2, y: (last.y + p.y) / 2 };
+      ctx.beginPath(); ctx.moveTo(prevMid.x, prevMid.y); ctx.quadraticCurveTo(last.x, last.y, mid.x, mid.y); ctx.stroke();
+      prevMid = mid; last = p; grow(p);
+    });
+    const stop = () => { drawing = false; };
+    cv.addEventListener('pointerup', stop); cv.addEventListener('pointercancel', stop); cv.addEventListener('pointerleave', stop);
+    m.box.addEventListener('click', e => {
+      const b = e.target.closest('[data-s]'); if (!b) return; const a = b.dataset.s;
+      if (a === 'cancel') { window.removeEventListener('resize', size); m.close(); }
+      if (a === 'clear') { ctx.clearRect(0, 0, cv.width / dpr, cv.height / dpr); drawn = false; bb = null; hint.style.opacity = 1; }
+      if (a === 'ok') {
+        if (!drawn || !bb) { toast('ابتدا امضا را روی صفحه بکشید.', 'err'); return; }
+        const pad = 10;
+        const x = Math.max(0, bb.x1 - pad), y = Math.max(0, bb.y1 - pad);
+        const w = Math.min(cv.width / dpr - x, bb.x2 - bb.x1 + pad * 2), h = Math.min(cv.height / dpr - y, bb.y2 - bb.y1 + pad * 2);
+        const out = document.createElement('canvas'); out.width = Math.max(1, Math.round(w * dpr)); out.height = Math.max(1, Math.round(h * dpr));
+        out.getContext('2d').drawImage(cv, Math.round(x * dpr), Math.round(y * dpr), out.width, out.height, 0, 0, out.width, out.height);
+        const data = out.toDataURL('image/png');
+        window.removeEventListener('resize', size);
+        res(data); m.close();
+      }
+    });
+  });
+}
+
+/* ---------- form actions ---------- */
+function currentForPrint() {
+  const c = readForm(); const e = validate(c, false);
+  if (e) { toast(e, 'err'); return null; }
+  return c;
+}
+$('#btnPreview').addEventListener('click', () => { const c = currentForPrint(); if (c) openContractModal(c, true); });
+$('#btnPrint').addEventListener('click', () => { const c = currentForPrint(); if (c) doPrint(c); });
+$('#btnPdf').addEventListener('click', () => { const c = currentForPrint(); if (c) doPdf(c); });
+$('#btnShare').addEventListener('click', () => { const c = currentForPrint(); if (c) shareContract(c); });
+$('#btnNewForm').addEventListener('click', async () => {
+  if (F.dirty) { const ok = await confirmBox('ایجاد قرارداد جدید', 'تغییرات ذخیره‌نشده این فرم از بین می‌رود. ادامه می‌دهید؟', { ok: 'ادامه' }); if (!ok) return; }
+  resetForm(); window.scrollTo(0, 0);
+});
+$('#btnSave').addEventListener('click', async () => {
+  const btn = $('#btnSave');
+  try {
+    const c = readForm(); const err = validate(c, true);
+    if (err) { toast(err, 'err'); return; }
+    btn.disabled = true;
+    const now = Date.now(); const isNew = !F.editingId;
+    if (isNew) {
+      c.id = uid(); c.createdAt = now; c.createdDate = todayJ(); c.registered = true;
+      let num = await nextNumber(c.createdDate);
+      while (contracts.some(x => x.number === num)) num = await nextNumber(c.createdDate);
+      c.number = num;
+    }
+    c.updatedAt = now;
+    if (c.status === 'auto') c.status = (c.customerSig && c.devSig) ? 'registered' : 'pending';
+    await dbPut('contracts', c);
+    F.editingId = c.id; F.number = c.number; F.createdDate = c.createdDate; F.createdAt = c.createdAt; F.registered = c.registered; F.dirty = false;
+    $('#f_number').value = toFa(c.number); $('#f_created').value = longDate(c.createdDate);
+    $('#f_status').value = c.status;
+    $('#newTitle').textContent = 'ویرایش قرارداد'; $('#newSub').textContent = 'شماره قرارداد: ' + toFa(c.number);
+    await refresh(); updatePreview();
+    toast(isNew ? 'قرارداد با شماره ' + toFa(c.number) + ' ثبت شد.' : 'تغییرات قرارداد ذخیره شد.');
+  } catch (e) { toast('ثبت قرارداد ناموفق بود: ' + (e && e.message ? e.message : 'خطای نامشخص'), 'err'); }
+  finally { btn.disabled = false; }
+});
+
+/* ---------- settings ---------- */
+function fillSettings() {
+  $('#s_name').value = settings.name || ''; $('#s_title').value = settings.title || '';
+  $('#s_phone').value = settings.phone || ''; $('#s_nid').value = settings.nid ? toFa(settings.nid) : '';
+  $('#s_addr').value = settings.addr || ''; $('#s_terms').value = settings.terms || DEFAULT_TERMS;
+}
+$('#s_nid').addEventListener('input', e => { e.target.value = toFa(toEn(e.target.value).replace(/\D/g, '').slice(0, 10)); });
+$('#btnResetTerms').addEventListener('click', async () => {
+  if (await confirmBox('متن پیش‌فرض اولیه', 'متن تعهدات با نسخه اولیه جایگزین می‌شود (تا زمان ذخیره تنظیمات اعمال نمی‌شود).', { ok: 'جایگزین کن' })) $('#s_terms').value = DEFAULT_TERMS;
+});
+$('#btnSaveSettings').addEventListener('click', async () => {
+  try {
+    const nid = toEn($('#s_nid').value).replace(/\D/g, '');
+    if (nid && nid.length !== 10) { toast('کد ملی باید ۱۰ رقم باشد.', 'err'); return; }
+    const name = $('#s_name').value.trim();
+    if (!name) { toast('نام و نام خانوادگی را وارد کنید.', 'err'); return; }
+    settings = { name: name, title: $('#s_title').value.trim(), phone: toEn($('#s_phone').value).trim(), nid: nid, addr: $('#s_addr').value.trim(), terms: $('#s_terms').value.trim() || DEFAULT_TERMS };
+    await dbPut('settings', { key: 'profile', value: settings });
+    if (!F.editingId && !F.dirty) resetForm();
+    $('#ownerName').textContent = settings.name;
+    toast('تنظیمات ذخیره شد و در قراردادهای بعدی اعمال می‌شود.');
+  } catch (e) { toast('ذخیره تنظیمات ناموفق بود: ' + e.message, 'err'); }
+});
+
+/* ---------- backup / restore ---------- */
+function exportBackup() {
+  try {
+    const data = { app: 'YContract', version: 1, exportedAt: new Date().toISOString(), counter: Math.max(counter, maxSeq(contracts)), settings: settings, contracts: contracts };
+    const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'YContract-Backup-' + todayJ().replace(/\//g, '-') + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast('فایل پشتیبان ساخته شد (' + toFa(contracts.length) + ' قرارداد).');
+  } catch (e) { toast('ساخت فایل پشتیبان ناموفق بود: ' + e.message, 'err'); }
+}
+const okSig = s => (typeof s === 'string' && /^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(s)) ? s : '';
+function sanitizeContract(b) {
+  if (!b || typeof b !== 'object' || !b.id || !b.number) return null;
+  const st = ST[b.status] ? b.status : 'pending';
+  const dd = typeof b.deliveryDate === 'string' && /^\d{4}\/\d{2}\/\d{2}$/.test(b.deliveryDate) ? b.deliveryDate : '';
+  const cd = typeof b.createdDate === 'string' && /^\d{4}\/\d{2}\/\d{2}$/.test(b.createdDate) ? b.createdDate : todayJ();
+  const d = b.dev && typeof b.dev === 'object' ? b.dev : {};
+  return {
+    id: String(b.id), number: String(b.number), customerName: String(b.customerName || ''), customerNid: String(b.customerNid || '').replace(/\D/g, '').slice(0, 10),
+    devName: String(b.devName || ''), dev: { title: String(d.title || ''), phone: String(d.phone || ''), nid: String(d.nid || ''), addr: String(d.addr || '') },
+    createdDate: cd, createdAt: Number(b.createdAt) || Date.now(), updatedAt: Number(b.updatedAt) || 0, deliveryDate: dd,
+    amount: Math.max(0, Number(b.amount) || 0), subject: String(b.subject || ''), terms: String(b.terms || ''),
+    customerSig: okSig(b.customerSig), devSig: okSig(b.devSig), status: st, registered: !!b.registered
+  };
+}
+$('#restoreFile').addEventListener('change', async e => {
+  const file = e.target.files && e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  try {
+    const txt = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(new Error('خواندن فایل ممکن نشد.')); r.readAsText(file); });
+    let data; try { data = JSON.parse(txt); } catch (err) { throw new Error('فایل انتخاب‌شده یک پشتیبان معتبر نیست (JSON نامعتبر).'); }
+    if (!data || data.app !== 'YContract' || !Array.isArray(data.contracts)) throw new Error('این فایل، پشتیبان سامانه Y Contract نیست.');
+    const list = data.contracts.map(sanitizeContract).filter(Boolean);
+    const ids = new Set(contracts.map(c => c.id));
+    const fresh = list.filter(c => !ids.has(c.id)).length;
+    const m = modal('<h3>بازیابی اطلاعات</h3><p>فایل پشتیبان شامل ' + toFa(list.length) + ' قرارداد است (' + toFa(fresh) + ' مورد جدید). اکنون ' + toFa(contracts.length) + ' قرارداد در این دستگاه موجود است.\n\nیکی از روش‌های زیر را انتخاب کنید:</p>' +
+      '<div style="display:flex;flex-direction:column;gap:10px"><button class="btn primary" data-r="merge">ادغام با اطلاعات فعلی (پیشنهادی، بدون حذف)</button><button class="btn danger" data-r="replace">جایگزینی کامل اطلاعات فعلی</button><button class="btn" data-r="cancel">انصراف</button></div>', { cls: 'sm' });
+    m.ov.addEventListener('esc', m.close);
+    m.box.addEventListener('click', async ev => {
+      const b = ev.target.closest('[data-r]'); if (!b) return; const r = b.dataset.r;
+      if (r === 'cancel') { m.close(); return; }
+      if (r === 'replace') {
+        const ok = await confirmBox('جایگزینی کامل', 'تمام قراردادها و تنظیمات فعلی حذف و با فایل پشتیبان جایگزین می‌شوند. مطمئن هستید؟', { ok: 'بله، جایگزین کن', danger: true });
+        if (!ok) return;
+      }
+      m.close();
+      try { const rep = r === 'replace' ? await replaceBackup(data, list) : await mergeBackup(data, list); await loadAll(); resetForm(); await refresh(); toast(rep); }
+      catch (err2) { toast('بازیابی ناموفق بود: ' + err2.message, 'err'); }
+    });
+  } catch (err) { toast(err.message, 'err'); }
+});
+async function mergeBackup(data, list) {
+  let added = 0, updated = 0, skipped = 0;
+  const byId = new Map(contracts.map(c => [c.id, c]));
+  const numbers = new Set(contracts.map(c => c.number));
+  for (const b of list) {
+    const ex = byId.get(b.id);
+    if (ex) { if ((b.updatedAt || 0) > (ex.updatedAt || 0)) { await dbPut('contracts', b); updated++; } else skipped++; continue; }
+    if (numbers.has(b.number)) b.number = await nextNumber(b.createdDate);
+    numbers.add(b.number); await dbPut('contracts', b); added++;
+  }
+  const all = await dbAll('contracts');
+  const cnt = Math.max(counter, Number(data.counter) || 0, maxSeq(all));
+  await dbPut('settings', { key: 'counter', value: cnt });
+  if (data.settings && typeof data.settings === 'object') {
+    const merged = Object.assign({}, settings);
+    ['name', 'title', 'phone', 'nid', 'addr', 'terms'].forEach(k => { if (!merged[k] && data.settings[k]) merged[k] = String(data.settings[k]); });
+    await dbPut('settings', { key: 'profile', value: merged });
+  }
+  return 'ادغام انجام شد: ' + toFa(added) + ' قرارداد جدید، ' + toFa(updated) + ' به‌روزرسانی، ' + toFa(skipped) + ' بدون تغییر.';
+}
+async function replaceBackup(data, list) {
+  await dbClear('contracts');
+  for (const b of list) await dbPut('contracts', b);
+  await dbPut('settings', { key: 'counter', value: Math.max(Number(data.counter) || 0, maxSeq(list)) });
+  if (data.settings && typeof data.settings === 'object') {
+    const s = Object.assign({}, DEFAULT_SETTINGS);
+    ['name', 'title', 'phone', 'nid', 'addr', 'terms'].forEach(k => { if (data.settings[k] != null) s[k] = String(data.settings[k]); });
+    await dbPut('settings', { key: 'profile', value: s });
+  }
+  return 'بازیابی کامل شد: ' + toFa(list.length) + ' قرارداد جایگزین شد.';
+}
+
+/* ---------- errors & init ---------- */
+window.addEventListener('error', e => { if (e && e.message && !/ResizeObserver/.test(e.message)) toast('خطای غیرمنتظره: ' + e.message, 'err'); });
+window.addEventListener('unhandledrejection', e => { toast('خطا: ' + (e.reason && e.reason.message ? e.reason.message : 'عملیات ناموفق بود.'), 'err'); });
+window.addEventListener('beforeunload', e => { if (F.dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+(async function init() {
+  paintIcons();
+  try {
+    db = await openDB();
+    await loadAll();
+    if (navigator.storage && navigator.storage.persist) { try { await navigator.storage.persist(); } catch (e) { /* ignore */ } }
+    $('#storageNote').textContent = 'اطلاعات به‌صورت دائمی در IndexedDB همین مرورگر ذخیره می‌شود. برای انتقال به دستگاه دیگر، حتماً از «خروجی پشتیبان» استفاده کنید.';
+  } catch (e) {
+    toast('ذخیره‌سازی دائمی در دسترس نیست: ' + e.message, 'err');
+    $('#storageNote').textContent = 'ذخیره‌سازی دائمی فعال نیست؛ اطلاعات پس از بستن صفحه پاک می‌شود.';
+  }
+  resetForm();
+  await refresh().catch(() => {});
+  go('dashboard');
+})();
+</script>
+</body>
+</html>
